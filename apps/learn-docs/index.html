@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta
+			name="description"
+			content="基于 Svelte 5、SvelteKit 与 shadcn-svelte 构建后台框架和组件库的项目制课程。"
+		/>
+		<title>如意后台框架课</title>
+		<link rel="stylesheet" href="./assets/course.css" />
+	</head>
+	<body>
+		<header class="site-header">
+			<div class="site-header__inner">
+				<a class="brand" href="./index.html">如意后台框架课</a>
+				<nav class="site-nav" aria-label="课程导航">
+					<a aria-current="page" href="./index.html">课程</a>
+					<a href="./lessons/0001-architecture-before-components.html">当前课</a>
+					<a href="./reference/architecture-map.html">架构速查</a>
+				</nav>
+			</div>
+		</header>
+
+		<main class="page">
+			<header class="hero">
+				<div>
+					<p class="eyebrow">Project course · Svelte 5</p>
+					<h1>从组件源码，到可演进的后台框架</h1>
+					<p class="lede">
+						以当前仓库为练习场，学习如何把 shadcn-svelte 的组件能力组织成类似 Vben Admin
+						的多应用后台系统，同时保持清晰的包边界、交付合同与测试闭环。
+					</p>
+				</div>
+				<p class="hero-note">
+					<strong>最终作品</strong>
+					一套由 `core`、`ui`、`admin` 组成的库，一个持续消费这些包的 Playground，以及文档与
+					Registry 交付管道。
+				</p>
+			</header>
+
+			<section class="section" aria-labelledby="start-heading">
+				<div class="section-label">从这里开始</div>
+				<div class="prose">
+					<h2 id="start-heading">先画边界，再写组件</h2>
+					<p>
+						第一课用当前目录里的五个候选层级训练“代码应该放在哪里”的判断。完成后，你会得到后续主题、权限、菜单和表格都能复用的决策方法。
+					</p>
+					<p>
+						<a class="button button--primary" href="./lessons/0001-architecture-before-components.html">开始第一课</a>
+					</p>
+				</div>
+			</section>
+
+			<section class="section" aria-labelledby="roadmap-heading">
+				<div class="section-label">学习路线</div>
+				<div class="prose">
+					<h2 id="roadmap-heading">八个可交付增量</h2>
+					<p>路线会根据你的练习反馈调整；未开始的课程只确定成果，不提前冻结实现。</p>
+					<table class="roadmap">
+						<thead>
+							<tr>
+								<th scope="col">课次</th>
+								<th scope="col">核心问题</th>
+								<th scope="col">仓库成果</th>
+								<th scope="col">状态</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>01</td>
+								<td>代码属于哪一层？</td>
+								<td>依赖方向与模块所有权</td>
+								<td class="status status--current">当前</td>
+							</tr>
+							<tr>
+								<td>02</td>
+								<td>组件库的稳定合同是什么？</td>
+								<td>设计令牌、Button 与公共 exports</td>
+								<td class="status status--next">下一步</td>
+							</tr>
+							<tr>
+								<td>03</td>
+								<td>状态如何不泄漏到其他请求？</td>
+								<td>每应用独立的 runtime/context</td>
+								<td class="status status--later">稍后</td>
+							</tr>
+							<tr>
+								<td>04</td>
+								<td>路由如何驱动菜单和标签页？</td>
+								<td>Admin Shell 与 Route Meta</td>
+								<td class="status status--later">稍后</td>
+							</tr>
+							<tr>
+								<td>05</td>
+								<td>权限规则在哪里计算？</td>
+								<td>权限内核与渲染适配器</td>
+								<td class="status status--later">稍后</td>
+							</tr>
+							<tr>
+								<td>06</td>
+								<td>表单和表格如何变成组合能力？</td>
+								<td>Schema Form 与 Data Table</td>
+								<td class="status status--later">稍后</td>
+							</tr>
+							<tr>
+								<td>07</td>
+								<td>包分发与源码分发如何共存？</td>
+								<td>npm、Registry、文档和 Playground</td>
+								<td class="status status--later">稍后</td>
+							</tr>
+							<tr>
+								<td>08</td>
+								<td>如何证明一次升级没有破坏消费者？</td>
+								<td>版本、契约测试与发布门禁</td>
+								<td class="status status--later">稍后</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+
+			<section class="section" aria-labelledby="method-heading">
+				<div class="section-label">学习方法</div>
+				<div class="prose">
+					<h2 id="method-heading">每课都落回真实仓库</h2>
+					<ol>
+						<li>先从记忆作答，暴露直觉中的边界。</li>
+						<li>只学习完成本次工程任务所需的概念。</li>
+						<li>在当前仓库设计或实现一个很小的真实增量。</li>
+						<li>用自动检查、浏览器行为或消费者项目获得反馈。</li>
+						<li>下一课开头再次检索关键判断，形成长期记忆。</li>
+					</ol>
+				</div>
+			</section>
+		</main>
+
+		<footer class="site-footer">
+			<div class="site-footer__inner">
+				<span>ruyi-shadcn-svelte · learning workspace</span>
+				<a href="./MISSION.md">查看学习使命</a>
+			</div>
+		</footer>
+	</body>
+</html>

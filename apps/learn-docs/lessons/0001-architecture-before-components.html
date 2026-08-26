@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta
+			name="description"
+			content="学习如何为 Svelte 后台框架划分 core、ui、admin 和应用边界。"
+		/>
+		<title>第一课：先定架构边界 · 如意后台框架课</title>
+		<link rel="stylesheet" href="../assets/course.css" />
+		<script src="../assets/quiz.js" defer></script>
+	</head>
+	<body>
+		<header class="site-header">
+			<div class="site-header__inner">
+				<a class="brand" href="../index.html">如意后台框架课</a>
+				<nav class="site-nav" aria-label="课程导航">
+					<a href="../index.html">课程</a>
+					<a aria-current="page" href="./0001-architecture-before-components.html">当前课</a>
+					<a href="../reference/architecture-map.html">架构速查</a>
+				</nav>
+			</div>
+		</header>
+
+		<main class="page">
+			<header class="hero">
+				<div>
+					<p class="eyebrow">Lesson 01 · 约 15 分钟</p>
+					<h1>在写组件前，先决定谁拥有它</h1>
+					<p class="lede">
+						这一课只训练一个能力：看到一项需求时，能把它放进正确的模块，并让依赖保持单向。
+					</p>
+				</div>
+				<p class="hero-note">
+					<strong>本课可见成果</strong>
+					你能用五个问题判断当前仓库中的 `core`、`ui`、`admin`、应用和文档边界。
+				</p>
+			</header>
+
+			<section class="section" aria-labelledby="recall-heading">
+				<div class="section-label">01 · 先从记忆开始</div>
+				<div class="prose">
+					<h2 id="recall-heading">Vben 值得学的不是页面数量</h2>
+					<p>
+						在继续阅读前，先在心里回答：一个“记住用户布局密度”的能力，应该直接写进侧边栏组件，还是先成为与组件无关的偏好规则？
+					</p>
+					<div class="callout">
+						<strong>暂时不要追求正确</strong>
+						记住你的第一反应。几分钟后，你会用一套明确规则重新判断它。
+					</div>
+					<p>
+						Vben 的官方资料把完整可运行产品放在 `apps`，把可被多个应用消费的模块放在 `packages`；其当前源码还进一步区分无视觉的核心能力、UI kit 与带副作用的应用能力。我们借用的是这种产品拓扑，不移植 Vue 的实现。
+					</p>
+				</div>
+			</section>
+
+			<section class="section" aria-labelledby="model-heading">
+				<div class="section-label">02 · 建立模型</div>
+				<div class="prose">
+					<h2 id="model-heading">把仓库看成四级能力栈</h2>
+					<div class="architecture" role="group" aria-label="仓库能力分层">
+						<div class="architecture__row">
+							<div class="architecture__name">apps/*</div>
+							<div class="architecture__body">
+								<span class="tag">可运行</span><span class="tag">可部署</span><span class="tag">业务绑定</span>
+							</div>
+						</div>
+						<div class="architecture__row">
+							<div class="architecture__name">packages/admin</div>
+							<div class="architecture__body">
+								<span class="tag">后台壳</span><span class="tag">导航工作流</span><span class="tag">Schema 组合</span>
+							</div>
+						</div>
+						<div class="architecture__row">
+							<div class="architecture__name">packages/ui</div>
+							<div class="architecture__body">
+								<span class="tag">视觉令牌</span><span class="tag">交互原语</span><span class="tag">基础组件</span>
+							</div>
+						</div>
+						<div class="architecture__row">
+							<div class="architecture__name">packages/core</div>
+							<div class="architecture__body">
+								<span class="tag">类型</span><span class="tag">规则</span><span class="tag">状态机</span><span class="tag">运行时合同</span>
+							</div>
+						</div>
+					</div>
+
+					<pre class="dependency-rule" role="img" tabindex="0" aria-label="允许的依赖方向：应用可以依赖 admin 和 core，admin 可以依赖 ui 和 core，ui 可以依赖 core。">apps/*  ──►  admin  ──►  ui
+   │            │          │
+   └────────────┴──────────► core</pre>
+
+					<p>
+						箭头表示“可以依赖”。越靠下的层越稳定、越不了解具体产品。`core` 不知道按钮长什么样，`ui`
+						不知道菜单来自哪个 API，`admin` 不知道某个公司的订单字段，而应用层可以把这些能力全部接起来。
+					</p>
+					<p>
+						Svelte 官方的组件库指南也给出同样的压力：库代码应避免不必要地依赖 SvelteKit 专用模块，URL
+						或导航动作更适合作为合同传入。这样组件更容易被测试、展示和复用。
+					</p>
+				</div>
+			</section>
+
+			<section class="section" aria-labelledby="rule-heading">
+				<div class="section-label">03 · 决策算法</div>
+				<div class="prose">
+					<h2 id="rule-heading">按顺序问五个问题</h2>
+					<ol class="decision-list">
+						<li><span><strong>它只描述规则、类型或状态变化吗？</strong><br />放进 `core`，让规则能脱离 UI 测试。</span></li>
+						<li><span><strong>它是可独立使用的视觉或交互原语吗？</strong><br />放进 `ui`，公共 API 不应出现后台业务词汇。</span></li>
+						<li><span><strong>它在组合多个原语完成后台通用工作流吗？</strong><br />放进 `admin`，例如菜单壳、标签页工作区或 Schema Table。</span></li>
+						<li><span><strong>它绑定了业务 API、路由、品牌或部署环境吗？</strong><br />放进 `apps/*`，应用拥有最后一公里。</span></li>
+						<li><span><strong>它只负责解释、展示或交付现有能力吗？</strong><br />放进 `apps/docs`，但不能再手写一份组件实现。</span></li>
+					</ol>
+					<div class="callout callout--warning">
+						<strong>Registry 是交付通道，不是运行时层</strong>
+						`registry.json` 描述哪些源码交给消费者；它不能成为复制 `packages/ui` 或 `packages/admin`
+						实现的理由。多个产物可以从一个实现源生成。
+					</div>
+				</div>
+			</section>
+
+			<section class="section" aria-labelledby="practice-heading">
+				<div class="section-label">04 · 即时练习</div>
+				<div class="prose">
+					<h2 id="practice-heading">只看职责中的动词</h2>
+					<p>每道题都选择最先拥有这段代码的层。答错时不要猜目录名，重新找“计算、渲染、组合、绑定、说明”这些动词。</p>
+
+					<div class="quiz-set" data-quiz-group>
+						<div class="quiz-progress">
+							<span>已掌握 <strong data-quiz-score>0 / 5</strong></span>
+							<button class="button" type="button" data-reset>重新作答</button>
+						</div>
+
+						<article
+							class="quiz"
+							data-quiz
+							data-answer="core"
+							data-explanation="定义合法密度值、默认值和合并规则属于无视觉的偏好模型，应由核心层拥有。"
+						>
+							<p class="quiz__question">1. 定义布局密度的合法值、默认值与应用覆盖合并规则，但不渲染设置控件。</p>
+							<div class="quiz__choices">
+								<button class="quiz__choice" type="button" data-choice="core">核心层</button>
+								<button class="quiz__choice" type="button" data-choice="ui">基础层</button>
+								<button class="quiz__choice" type="button" data-choice="admin">组合层</button>
+								<button class="quiz__choice" type="button" data-choice="app">应用层</button>
+								<button class="quiz__choice" type="button" data-choice="docs">文档层</button>
+							</div>
+							<p class="quiz__feedback" aria-live="polite" data-feedback></p>
+						</article>
+
+						<article
+							class="quiz"
+							data-quiz
+							data-answer="ui"
+							data-explanation="可独立使用的 Button 拥有视觉、交互和可访问性合同，应由基础组件层拥有。"
+						>
+							<p class="quiz__question">2. 提供语义颜色、键盘焦点和尺寸变体，可脱离后台布局单独使用的 Button。</p>
+							<div class="quiz__choices">
+								<button class="quiz__choice" type="button" data-choice="core">核心层</button>
+								<button class="quiz__choice" type="button" data-choice="ui">基础层</button>
+								<button class="quiz__choice" type="button" data-choice="admin">组合层</button>
+								<button class="quiz__choice" type="button" data-choice="app">应用层</button>
+								<button class="quiz__choice" type="button" data-choice="docs">文档层</button>
+							</div>
+							<p class="quiz__feedback" aria-live="polite" data-feedback></p>
+						</article>
+
+						<article
+							class="quiz"
+							data-quiz
+							data-answer="admin"
+							data-explanation="把 Sidebar、Breadcrumb、Tabs 和用户菜单组合成后台工作区，是跨组件的后台通用能力。"
+						>
+							<p class="quiz__question">3. 把 Sidebar、Breadcrumb、Tabs 和用户菜单组合为可配置的后台工作区。</p>
+							<div class="quiz__choices">
+								<button class="quiz__choice" type="button" data-choice="core">核心层</button>
+								<button class="quiz__choice" type="button" data-choice="ui">基础层</button>
+								<button class="quiz__choice" type="button" data-choice="admin">组合层</button>
+								<button class="quiz__choice" type="button" data-choice="app">应用层</button>
+								<button class="quiz__choice" type="button" data-choice="docs">文档层</button>
+							</div>
+							<p class="quiz__feedback" aria-live="polite" data-feedback></p>
+						</article>
+
+						<article
+							class="quiz"
+							data-quiz
+							data-answer="app"
+							data-explanation="绑定组织的订单 API、实际路由和租户品牌后，这段代码只对一个可部署产品有意义。"
+						>
+							<p class="quiz__question">4. 绑定订单 API、租户品牌和实际路由，产出可以部署的运营后台。</p>
+							<div class="quiz__choices">
+								<button class="quiz__choice" type="button" data-choice="core">核心层</button>
+								<button class="quiz__choice" type="button" data-choice="ui">基础层</button>
+								<button class="quiz__choice" type="button" data-choice="admin">组合层</button>
+								<button class="quiz__choice" type="button" data-choice="app">应用层</button>
+								<button class="quiz__choice" type="button" data-choice="docs">文档层</button>
+							</div>
+							<p class="quiz__feedback" aria-live="polite" data-feedback></p>
+						</article>
+
+						<article
+							class="quiz"
+							data-quiz
+							data-answer="docs"
+							data-explanation="安装命令、实时示例与 API 说明解释并交付已有能力，由文档应用拥有。"
+						>
+							<p class="quiz__question">5. 展示组件实时示例、安装命令、API 说明和生成后的 Registry JSON。</p>
+							<div class="quiz__choices">
+								<button class="quiz__choice" type="button" data-choice="core">核心层</button>
+								<button class="quiz__choice" type="button" data-choice="ui">基础层</button>
+								<button class="quiz__choice" type="button" data-choice="admin">组合层</button>
+								<button class="quiz__choice" type="button" data-choice="app">应用层</button>
+								<button class="quiz__choice" type="button" data-choice="docs">文档层</button>
+							</div>
+							<p class="quiz__feedback" aria-live="polite" data-feedback></p>
+						</article>
+					</div>
+				</div>
+			</section>
+
+			<section class="section" aria-labelledby="transfer-heading">
+				<div class="section-label">05 · 迁移到你的仓库</div>
+				<div class="prose">
+					<h2 id="transfer-heading">现在解释一个真实选择</h2>
+					<p>
+						当前仓库根目录同时拥有 `src/lib/components/ui`、`src/lib/registry`、`packages/ui` 和
+						`registry.json`。请用两三句话回答下面的问题，这会决定下一课怎样落地第一个公共组件：
+					</p>
+					<div class="callout">
+						<strong>提交给老师的问题</strong>
+						“如果 `Button` 既要作为 npm 包导出，又要通过 Registry 复制给消费者，哪一个目录应该拥有唯一实现？另一个交付产物应该怎样生成？”
+					</div>
+					<p>
+						没有唯一正确的目录名，但必须满足两个条件：实现只有一个所有者；两种交付合同都能从这个所有者重复构建。把你的答案发给我，我会先评估边界推理，再决定第二课直接迁移现有 Button，还是先补公共 exports。
+					</p>
+					<p>
+						需要回看时，使用<a href="../reference/architecture-map.html">架构边界速查</a>。任何概念不清楚，都可以直接向我追问，不需要等到完成练习。
+					</p>
+				</div>
+			</section>
+
+			<section class="section" aria-labelledby="source-heading">
+				<div class="section-label">Primary source</div>
+				<div class="prose">
+					<h2 id="source-heading">本课首选阅读</h2>
+					<ul class="source-list">
+						<li>
+							<a href="https://svelte.dev/docs/kit/packaging">SvelteKit：Packaging</a>：重点读
+							“Best practices”，理解库为何应减少对 SvelteKit 应用模块的直接依赖。
+						</li>
+						<li>
+							<a href="https://doc.vben.pro/guide/essentials/concept.html">Vben Admin：基础概念</a>：只观察
+							apps 与 packages 的产品边界，不需要学习 Vue 语法。
+						</li>
+						<li>
+							<a href="https://shadcn-svelte.com/docs/registry/getting-started">shadcn-svelte：Registry 入门</a>：观察源码分发和 npm 依赖分发的差异。
+						</li>
+					</ul>
+				</div>
+			</section>
+		</main>
+
+		<footer class="site-footer">
+			<div class="site-footer__inner">
+				<span>Lesson 01 · architecture before components</span>
+				<a href="../index.html">返回课程索引</a>
+			</div>
+		</footer>
+	</body>
+</html>

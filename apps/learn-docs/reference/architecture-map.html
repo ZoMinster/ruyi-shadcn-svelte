@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="Svelte 后台框架的模块边界与依赖方向速查。" />
+		<title>架构边界速查 · 如意后台框架课</title>
+		<link rel="stylesheet" href="../assets/course.css" />
+	</head>
+	<body>
+		<header class="site-header">
+			<div class="site-header__inner">
+				<a class="brand" href="../index.html">如意后台框架课</a>
+				<nav class="site-nav" aria-label="课程导航">
+					<a href="../index.html">课程</a>
+					<a href="../lessons/0001-architecture-before-components.html">当前课</a>
+					<a aria-current="page" href="./architecture-map.html">架构速查</a>
+				</nav>
+			</div>
+		</header>
+
+		<main class="page">
+			<header class="hero">
+				<div>
+					<p class="eyebrow">Reference 01 · 可打印</p>
+					<h1>后台框架模块边界速查</h1>
+					<p class="lede">先看所有权，再看依赖。目录名只是结果，稳定职责才是设计对象。</p>
+				</div>
+				<p class="hero-note">
+					<strong>硬约束</strong>
+					应用依赖框架，框架依赖基础组件和内核；反向依赖一律视为边界警报。
+				</p>
+			</header>
+
+			<section class="section" aria-labelledby="map-heading">
+				<div class="section-label">所有权地图</div>
+				<div class="prose">
+					<h2 id="map-heading">五层各自回答一个问题</h2>
+					<table class="layer-table">
+						<thead>
+							<tr>
+								<th scope="col">层</th>
+								<th scope="col">拥有</th>
+								<th scope="col">禁止拥有</th>
+								<th scope="col">判断句</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td data-label="层"><code>packages/core</code></td>
+								<td data-label="拥有">类型、规则、状态机、请求生命周期、权限计算、偏好模型</td>
+								<td data-label="禁止拥有">视觉、业务 API、具体路由页面</td>
+								<td data-label="判断句">删掉 UI 后，这条规则仍然成立吗？</td>
+							</tr>
+							<tr>
+								<td data-label="层"><code>packages/ui</code></td>
+								<td data-label="拥有">令牌、基础组件、可访问交互、组件变体</td>
+								<td data-label="禁止拥有">后台导航、权限业务、应用会话</td>
+								<td data-label="判断句">它能脱离后台壳独立使用吗？</td>
+							</tr>
+							<tr>
+								<td data-label="层"><code>packages/admin</code></td>
+								<td data-label="拥有">后台壳、菜单、标签页、Schema Form/Table 等组合能力</td>
+								<td data-label="禁止拥有">具体组织的接口、页面和品牌配置</td>
+								<td data-label="判断句">它是否组合多个原语完成后台工作流？</td>
+							</tr>
+							<tr>
+								<td data-label="层"><code>apps/*</code></td>
+								<td data-label="拥有">路由、业务 API、部署配置、品牌、应用级覆盖</td>
+								<td data-label="禁止拥有">可被其他应用直接复用的通用规则</td>
+								<td data-label="判断句">它是否只对一个可部署产品有意义？</td>
+							</tr>
+							<tr>
+								<td data-label="层"><code>apps/docs</code></td>
+								<td data-label="拥有">文档、示例、安装入口、Registry JSON 托管</td>
+								<td data-label="禁止拥有">组件的第二份手写实现</td>
+								<td data-label="判断句">它是在解释、展示或交付已有能力吗？</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+
+			<section class="section" aria-labelledby="direction-heading">
+				<div class="section-label">依赖方向</div>
+				<div class="prose">
+					<h2 id="direction-heading">只允许能力向上组合</h2>
+					<pre class="dependency-rule" role="img" tabindex="0" aria-label="依赖方向图：应用依赖 admin，admin 依赖 ui，admin 和 ui 都可以依赖 core；Registry 清单只描述源码交付。">apps/docs, apps/playground
+            │
+            ▼
+      packages/admin ─────► packages/ui
+            │                    │
+            └──────────┬─────────┘
+                       ▼
+                 packages/core
+
+registry.json ──► 描述源码交付，不拥有第二份实现</pre>
+					<p>
+						允许 `admin` 组合 `ui`，允许二者使用 `core` 的稳定合同。禁止 `core` 导入视觉组件，禁止包导入某个
+						`apps/*` 的代码，也禁止文档示例成为生产实现的唯一来源。
+					</p>
+				</div>
+			</section>
+
+			<section class="section" aria-labelledby="delivery-heading">
+				<div class="section-label">交付合同</div>
+				<div class="prose">
+					<h2 id="delivery-heading">npm 与 Registry 不是同一种产品</h2>
+					<table class="layer-table">
+						<thead>
+							<tr>
+								<th scope="col">合同</th>
+								<th scope="col">消费者得到</th>
+								<th scope="col">升级方式</th>
+								<th scope="col">适合</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td data-label="合同">npm 包</td>
+								<td data-label="消费者得到">依赖与公共 API</td>
+								<td data-label="升级方式">更新版本</td>
+								<td data-label="适合">集中维护、跨应用一致的运行时能力</td>
+							</tr>
+							<tr>
+								<td data-label="合同">Registry</td>
+								<td data-label="消费者得到">进入自己仓库的源码</td>
+								<td data-label="升级方式">审查并合并源码变化</td>
+								<td data-label="适合">需要深度定制、由消费者接管的组件或区块</td>
+							</tr>
+						</tbody>
+					</table>
+					<div class="callout callout--warning">
+						<strong>单一来源规则</strong>
+						同一能力可以有多个构建产物，但不能有多个需要人工同步的实现源。
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer class="site-footer">
+			<div class="site-footer__inner">
+				<span>Reference 01 · architecture map</span>
+				<a href="../lessons/0001-architecture-before-components.html">返回第一课</a>
+			</div>
+		</footer>
+	</body>
+</html>
